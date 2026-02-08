@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emoji Logic</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f1220;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  height: 100vh;
+  background: #181c2f;
+  border-radius: 0;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.condition {
+  background: #232857;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.emoji-row {
+  background: #101325;
+  min-height: 50px;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.emoji {
+ font-size: 34px;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  justify-items: center;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 14px;
+  margin-top: 14px;
+  font-size: 18px;
+  background: linear-gradient(135deg, #6c63ff, #4e9cff);
+  color: white;
+  font-weight: bold;
+}
+@media (max-width: 480px) {
+  h2 {
+    font-size: 22px;
+  }
+
+  .condition {
+    font-size: 16px;
+  }
+}
+</style>
+</head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emoji Logic</title>
+  
+<body>
+
+<div class="card" id="game">
+  <h2 style="text-align:center;">Emoji Logic</h2>
+
+  <div class="condition">
+    You forgot to feed your cat and your mom gave it dog food
+  </div>
+
+  <div class="emoji-row" id="selected"></div>
+
+  <div class="picker" id="picker"></div>
+
+  <button onclick="submit()">Submit Emojis 🚀</button>
+</div>
+
+<div class="card" id="result" style="display:none; text-align:center;">
+  <div id="face" style="font-size:40px;">🤖😐</div>
+  <h1 id="score">6 / 10</h1>
+  <p id="text"></p>
+  <div class="emoji-row" id="final"></div>
+  <button onclick="restart()">Play Again</button>
+</div>
+
+<script>
+const emojiList = ["😺","🐶","🍽️","😱","😭","😂","😡","😐","👩","🤦","💢","💀"];
+const selected = [];
+
+const picker = document.getElementById("picker");
+const selectedRow = document.getElementById("selected");
+
+emojiList.forEach(e => {
+  const s = document.createElement("span");
+  s.className = "emoji";
+  s.innerText = e;
+  s.onclick = () => addEmoji(e);
+  picker.appendChild(s);
+});
+
+function addEmoji(e) {
+  if (selected.length >= 12) {
+    alert("Too many emojis 😉");
+    return;
+  }
+  selected.push(e);
+  draw();
+}
+
+function draw() {
+  selectedRow.innerHTML = "";
+  selected.forEach((e,i) => {
+    const s = document.createElement("span");
+    s.className = "emoji";
+    s.innerText = e;
+    s.onclick = () => {
+      selected.splice(i,1);
+      draw();
+    };
+    selectedRow.appendChild(s);
+  });
+}
+
+function submit() {
+  if (selected.length === 0) {
+    alert("Add emojis first!");
+    return;
+  }
+
+  // Emojis that make sense for THIS condition
+  const good = ["😺","🐶","🍽️","😱","🤦","👩"];
+  const ok = ["😭","😡","😐"];
+  const bad = ["😂","💀"];
+
+  let score = 0;
+
+  selected.forEach(e => {
+    if (good.includes(e)) score += 2;
+    else if (ok.includes(e)) score += 1;
+    else if (bad.includes(e)) score -= 1;
+  });
+
+  score = Math.max(1, Math.min(10, score));
+
+  let face = "🤖😐";
+  let text = "Hmm… I kind of get it.";
+
+  if (score >= 8) {
+    face = "🤖😂";
+    text = "This makes perfect sense 😂";
+  } else if (score >= 5) {
+    face = "🤖🙂";
+    text = "Not bad, I see the logic.";
+  } else {
+    face = "🤖💀";
+    text = "I am totally confused 💀";
+  }
+
+  document.getElementById("face").innerText = face;
+  document.getElementById("score").innerText = score + " / 10";
+  document.getElementById("text").innerText = text;
+  document.getElementById("final").innerHTML =
+    selected.map(e=>`<span class="emoji">${e}</span>`).join("");
+
+  document.getElementById("game").style.display = "none";
+  document.getElementById("result").style.display = "block";
+}
+
+function restart() {
+  selected.length = 0;
+  draw();
+  document.getElementById("game").style.display = "block";
+  document.getElementById("result").style.display = "none";
+}
+</script>
+
+</body>
+</html>
